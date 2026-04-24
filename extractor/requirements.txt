@@ -1,0 +1,7 @@
+trafilatura==1.7.0
+readability-lxml==0.8.1
+langdetect==1.0.9
+beautifulsoup4==4.12.3
+sqlalchemy==2.0.27
+psycopg[binary]==3.1.18
+pytest==8.3.5

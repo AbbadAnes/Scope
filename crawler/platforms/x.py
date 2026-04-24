@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+import re
+
+from .base import PlatformHandler
+
+
+def build() -> PlatformHandler:
+    return PlatformHandler(
+        name="x",
+        content_hosts={
+            "x.com",
+            "www.x.com",
+            "twitter.com",
+            "www.twitter.com",
+            "mobile.twitter.com",
+            "m.twitter.com",
+        },
+        non_content_hosts={
+            "docs.x.com",
+            "developer.x.com",
+            "developers.x.com",
+            "help.x.com",
+            "about.x.com",
+            "business.x.com",
+            "marketing.x.com",
+            "ads.x.com",
+            "careers.x.com",
+            "blog.x.com",
+            "support.x.com",
+            "docs.twitter.com",
+            "developer.twitter.com",
+            "developers.twitter.com",
+            "help.twitter.com",
+            "about.twitter.com",
+            "business.twitter.com",
+            "marketing.twitter.com",
+            "ads.twitter.com",
+            "careers.twitter.com",
+            "blog.twitter.com",
+        },
+        publication_patterns=[
+            re.compile(r"^/[^/]+/status/\d+/?$"),
+            re.compile(r"^/i/status/\d+/?$"),
+            re.compile(r"^/i/web/status/\d+/?$"),
+        ],
+        discovery_patterns=[
+            re.compile(r"^/explore(?:/|$)"),
+            re.compile(r"^/i/trends/?$"),
+            re.compile(r"^/search/?$"),
+            re.compile(r"^/hashtag/[^/]+/?$"),
+        ],
+        profile_patterns=[re.compile(r"^/[A-Za-z0-9_]{1,15}/?$")],
+        reserved_profile_segments={
+            "explore",
+            "i",
+            "home",
+            "settings",
+            "login",
+            "logout",
+            "signup",
+            "search",
+            "notifications",
+            "messages",
+            "compose",
+            "account",
+            "intent",
+            "share",
+            "tos",
+            "privacy",
+            "help",
+            "about",
+            "jobs",
+            "ads",
+            "business",
+            "developer",
+            "developers",
+            "docs",
+        },
+        link_patterns=[
+            re.compile(r"https?://x\\.com/[\\w\\.-]+/status/\\d+"),
+            re.compile(r"https?://twitter\\.com/[\\w\\.-]+/status/\\d+"),
+            re.compile(r"/[\\w\\.-]+/status/\\d+"),
+            re.compile(r"/i/status/\\d+"),
+        ],
+        login_markers=(
+            "log in to x",
+            "sign in to x",
+            "log in",
+            "sign in",
+        ),
+        search_patterns=[
+            re.compile(r"^/search/?$"),
+        ],
+    )

@@ -1,0 +1,13 @@
++ set -eu
++ MODEL_FILE=/Users/anesabbad/Downloads/GLM-4.7-Flash-UD-IQ1_S.gguf
++ MODEL_URL=https://huggingface.co/unsloth/GLM-4.7-Flash-GGUF/resolve/main/GLM-4.7-Flash-UD-IQ1_S.gguf
++ MODEL_NAME=glm47flash-iq1
++ MODEFILE=/Users/anesabbad/Documents/git-repos/Scope/tmp/ollama-glm47flash-iq1.Modelfile
++ API_BASE=http://localhost:8000
++ TEST_URL='https://old.reddit.com/r/technology/comments/1rqq93s/report_creating_a_5second_ai_video_is_like/?ref=readnext_3'
++ echo '[setup] ensuring ollama is running'
+[setup] ensuring ollama is running
++ curl -fsS http://127.0.0.1:11434/api/version
++ echo '[setup] resuming GLM download'
+[setup] resuming GLM download
++ wget -c -O /Users/anesabbad/Downloads/GLM-4.7-Flash-UD-IQ1_S.gguf https://huggingface.co/unsloth/GLM-4.7-Flash-GGUF/resolve/main/GLM-4.7-Flash-UD-IQ1_S.gguf

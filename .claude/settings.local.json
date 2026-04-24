@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /Users/anesabbad/Documents/git-repos/Scope -type f \\\\\\(-name *.db -o -name *.sqlite -o -name *.sqlite3 \\\\\\))",
+      "Bash(find /Users/anesabbad/Documents/git-repos/Scope -maxdepth 3 -type f \\\\\\(-name *.log -o -name *crawl* -o -name *result* \\\\\\))",
+      "Bash(find /Users/anesabbad/Documents/git-repos/Scope/crawler -type f -name *.json -o -name *.csv -o -name *.db)",
+      "Bash(xargs ls:*)",
+      "Bash(docker volume:*)",
+      "Bash(grep -l \"result\\\\|crawl\\\\|storage\\\\|database\" /Users/anesabbad/Documents/git-repos/Scope/docs/*.md)",
+      "Bash(psql \"postgresql://scamscope:scamscope@localhost:5433/scamscope\" -c \":*)",
+      "Bash(psql -h localhost -p 5433 -U postgres -d scamscope -c \":*)",
+      "Bash(/opt/homebrew/bin/psql -h localhost -p 5433 -U postgres -d scamscope -c \":*)",
+      "Bash(PGPASSWORD= psql -h localhost -p 5433 -U postgres -d scamscope -c \"SELECT depth, domain, source, status, COUNT\\(*\\) FROM frontier_urls WHERE source LIKE ''''%seed%'''' GROUP BY depth, domain, source, status ORDER BY depth;\")",
+      "Bash(/opt/homebrew/Cellar/postgresql@16/16.11_1/bin/psql -h localhost -p 5433 -U postgres -d scamscope -c \":*)",
+      "Bash(PGPASSWORD=postgres /opt/homebrew/Cellar/postgresql@16/16.11_1/bin/psql -h localhost -p 5433 -U postgres -d scamscope -c \":*)",
+      "Bash(PGPASSWORD=scamscope /opt/homebrew/Cellar/postgresql@16/16.11_1/bin/psql -h localhost -p 5433 -U scamscope -d scamscope -c \":*)",
+      "Bash(docker ps:*)",
+      "Bash(docker restart:*)",
+      "Bash(wait)",
+      "Bash(PGPASSWORD=scamscope /opt/homebrew/Cellar/postgresql@16/16.11_1/bin/psql -h localhost -p 5433 -U scamscope -d scamscope -c \"SELECT CASE WHEN url LIKE ''%/search/%'' THEN ''search'' ELSE ''publication'' END as url_type, status, COUNT\\(*\\) FROM frontier_urls GROUP BY url_type, status ORDER BY url_type, status;\")",
+      "Bash(psql postgresql://scamscope:scamscope@localhost:5433/scamscope -c \":*)",
+      "Bash(docker exec:*)",
+      "Bash(find . -name *.env -o -name .env*)",
+      "Bash(ls *.py)",
+      "Bash(psql --version)",
+      "Read(//Applications/**)",
+      "Bash(pg_isready)",
+      "Bash(python3 -c \"import json,sys; data=json.load\\(sys.stdin\\); cookies=[c[''''name''''] for c in data.get\\(''''cookies'''',[]\\)]; print\\(''''Cookies:'''', cookies\\)\")",
+      "Bash(python3 -c \"import json,sys; data=json.load\\(sys.stdin\\); print\\(''''Keys:'''', list\\(data.keys\\(\\)\\)\\); cookies=data.get\\(''''cookies'''',[]\\); print\\(''''Num cookies:'''', len\\(cookies\\)\\); auth_cookies=[c for c in cookies if c[''''name''''] in \\(''''c_user'''',''''xs'''',''''sb''''\\)]; [print\\(f''''  {c[\"\"name\"\"]}={c[\"\"value\"\"][:20]}... expires={c[\"\"expires\"\"]}''''\\) for c in auth_cookies]\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8000/health)"
+    ]
+  }
+}

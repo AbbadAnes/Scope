@@ -1,0 +1,144 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: scamscope
+      POSTGRES_PASSWORD: scamscope
+      POSTGRES_DB: scamscope
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "${DB_PORT:-5433}:5432"
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.6
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-}
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meili_data:/meili_data
+    ports:
+      - "${MEILI_PORT:-7700}:7700"
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://scamscope:scamscope@db:5432/scamscope
+      MEILI_URL: http://meilisearch:7700
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-}
+      SETTINGS_MASTER_KEY: ${SETTINGS_MASTER_KEY:-}
+      UI_ORIGINS: ${UI_ORIGINS:-http://localhost:3000}
+      ADMIN_API_TOKEN: ${ADMIN_API_TOKEN:-}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+      URLHAUS_AUTH_KEY: ${URLHAUS_AUTH_KEY:-}
+      PHISHTANK_API_KEY: ${PHISHTANK_API_KEY:-}
+      PHISHTANK_USER_AGENT: ${PHISHTANK_USER_AGENT:-}
+      FEED_USER_AGENT: ${FEED_USER_AGENT:-}
+    volumes:
+      - ./backend:/app
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    depends_on:
+      - db
+      - meilisearch
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+  crawler:
+    build: ./crawler
+    environment:
+      DATABASE_URL: postgresql+psycopg://scamscope:scamscope@db:5432/scamscope
+      API_BASE: http://api:8000
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+      CRAWLER_ENABLE_BROWSER: ${CRAWLER_ENABLE_BROWSER:-true}
+      CRAWLER_BROWSER_DOMAINS: ${CRAWLER_BROWSER_DOMAINS:-x.com,twitter.com,tiktok.com,reddit.com,old.reddit.com,linkedin.com,youtube.com,youtu.be,instagram.com,facebook.com,fb.com}
+      CRAWLER_BROWSER_HEADLESS: ${CRAWLER_BROWSER_HEADLESS:-true}
+      CRAWLER_BROWSER_TIMEOUT: ${CRAWLER_BROWSER_TIMEOUT:-30}
+      CRAWLER_BROWSER_WAIT_UNTIL: ${CRAWLER_BROWSER_WAIT_UNTIL:-networkidle}
+      CRAWLER_BROWSER_SCROLLS: ${CRAWLER_BROWSER_SCROLLS:-4}
+      CRAWLER_BROWSER_SCROLL_PAUSE: ${CRAWLER_BROWSER_SCROLL_PAUSE:-1.0}
+      CRAWLER_BROWSER_SCROLL_STABLE_ROUNDS: ${CRAWLER_BROWSER_SCROLL_STABLE_ROUNDS:-2}
+      CRAWLER_BROWSER_BLOCK_MEDIA: ${CRAWLER_BROWSER_BLOCK_MEDIA:-true}
+      CRAWLER_BROWSER_FALLBACK_HTTP: ${CRAWLER_BROWSER_FALLBACK_HTTP:-true}
+      CRAWLER_BROWSER_EXCLUDE_DOMAINS: ${CRAWLER_BROWSER_EXCLUDE_DOMAINS:-reddit.com,old.reddit.com}
+      CRAWLER_BROWSER_CAPTURE_NETWORK_JSON: ${CRAWLER_BROWSER_CAPTURE_NETWORK_JSON:-true}
+      CRAWLER_BROWSER_NETWORK_JSON_MAX_ITEMS: ${CRAWLER_BROWSER_NETWORK_JSON_MAX_ITEMS:-50}
+      CRAWLER_BROWSER_NETWORK_JSON_MAX_BYTES: ${CRAWLER_BROWSER_NETWORK_JSON_MAX_BYTES:-10000000}
+      CRAWLER_BROWSER_NETWORK_ALLOW_REGISTRABLES: ${CRAWLER_BROWSER_NETWORK_ALLOW_REGISTRABLES:-x.com,twitter.com,instagram.com,facebook.com,fb.com,tiktok.com,linkedin.com,reddit.com,youtube.com,youtu.be}
+      CRAWLER_MAX_BYTES: ${CRAWLER_MAX_BYTES:-5000000}
+      CRAWLER_FACEBOOK_SEARCH_MAX_DEPTH: ${CRAWLER_FACEBOOK_SEARCH_MAX_DEPTH:-2}
+      CRAWLER_MODE: ${CRAWLER_MODE:-all}
+      CRAWLER_X_AUTH_ENABLED: ${CRAWLER_X_AUTH_ENABLED:-false}
+      CRAWLER_X_STORAGE_STATE_PATH: ${CRAWLER_X_STORAGE_STATE_PATH:-}
+      CRAWLER_X_STORAGE_STATE_JSON: ${CRAWLER_X_STORAGE_STATE_JSON:-}
+      CRAWLER_X_COOKIES_JSON: ${CRAWLER_X_COOKIES_JSON:-}
+      CRAWLER_X_COOKIE_HEADER: ${CRAWLER_X_COOKIE_HEADER:-}
+      CRAWLER_X_COOKIE_DOMAINS: ${CRAWLER_X_COOKIE_DOMAINS:-x.com,twitter.com}
+      CRAWLER_FACEBOOK_STORAGE_STATE_PATH: ${CRAWLER_FACEBOOK_STORAGE_STATE_PATH:-}
+      CRAWLER_LINKEDIN_STORAGE_STATE_PATH: ${CRAWLER_LINKEDIN_STORAGE_STATE_PATH:-}
+      CRAWLER_TIKTOK_STORAGE_STATE_PATH: ${CRAWLER_TIKTOK_STORAGE_STATE_PATH:-}
+      CRAWLER_INSTAGRAM_STORAGE_STATE_PATH: ${CRAWLER_INSTAGRAM_STORAGE_STATE_PATH:-}
+      CRAWLER_YOUTUBE_STORAGE_STATE_PATH: ${CRAWLER_YOUTUBE_STORAGE_STATE_PATH:-}
+      CRAWLER_FACEBOOK_DEBUG_ENABLED: ${CRAWLER_FACEBOOK_DEBUG_ENABLED:-false}
+      CRAWLER_FACEBOOK_DEBUG_DIR: ${CRAWLER_FACEBOOK_DEBUG_DIR:-/tmp/scamscope/facebook-debug}
+      CRAWLER_FACEBOOK_DEBUG_MAX_HTML_BYTES: ${CRAWLER_FACEBOOK_DEBUG_MAX_HTML_BYTES:-4000000}
+      CRAWLER_FACEBOOK_DEBUG_MAX_NETWORK_ITEMS: ${CRAWLER_FACEBOOK_DEBUG_MAX_NETWORK_ITEMS:-10}
+      CRAWLER_FACEBOOK_SEARCH_CLICKTHROUGH_MAX: ${CRAWLER_FACEBOOK_SEARCH_CLICKTHROUGH_MAX:-3}
+      CRAWLER_FACEBOOK_OCR_REGION_MAX: ${CRAWLER_FACEBOOK_OCR_REGION_MAX:-3}
+      CRAWLER_FACEBOOK_OCR_POSTER_MAX: ${CRAWLER_FACEBOOK_OCR_POSTER_MAX:-4}
+      CRAWLER_MAX_LINKS: ${CRAWLER_MAX_LINKS:-250}
+      CRAWLER_MAX_LINKS_SOCIAL: ${CRAWLER_MAX_LINKS_SOCIAL:-800}
+      CRAWLER_MAX_SITEMAP_LINKS: ${CRAWLER_MAX_SITEMAP_LINKS:-4000}
+      CRAWLER_CONCURRENCY: ${CRAWLER_CONCURRENCY:-2}
+      CRAWLER_OCR_ENABLED: ${CRAWLER_OCR_ENABLED:-true}
+      CRAWLER_OCR_MAX_IMAGES: ${CRAWLER_OCR_MAX_IMAGES:-1}
+      CRAWLER_OCR_MAX_BYTES: ${CRAWLER_OCR_MAX_BYTES:-2000000}
+      CRAWLER_OCR_TIMEOUT: ${CRAWLER_OCR_TIMEOUT:-10}
+      CRAWLER_OCR_MIN_TEXT_CHARS: ${CRAWLER_OCR_MIN_TEXT_CHARS:-40}
+      CRAWLER_OCR_VIDEO_ENABLED: ${CRAWLER_OCR_VIDEO_ENABLED:-true}
+      CRAWLER_OCR_VIDEO_EVERY_S: ${CRAWLER_OCR_VIDEO_EVERY_S:-5}
+      CRAWLER_OCR_VIDEO_MAX_FRAMES: ${CRAWLER_OCR_VIDEO_MAX_FRAMES:-6}
+      CRAWLER_OCR_VIDEO_MAX_VIDEOS: ${CRAWLER_OCR_VIDEO_MAX_VIDEOS:-1}
+      CRAWLER_OCR_VIDEO_MAX_BYTES: ${CRAWLER_OCR_VIDEO_MAX_BYTES:-20000000}
+      CRAWLER_OCR_VIDEO_TIMEOUT: ${CRAWLER_OCR_VIDEO_TIMEOUT:-20}
+      CRAWLER_SEED_MAX_QUERIES_PER_PLATFORM: ${CRAWLER_SEED_MAX_QUERIES_PER_PLATFORM:-40}
+      CRAWLER_SEED_INCLUDE_ALIASES: ${CRAWLER_SEED_INCLUDE_ALIASES:-false}
+      CRAWLER_SEED_PLATFORMS: ${CRAWLER_SEED_PLATFORMS:-}
+    volumes:
+      - ./crawler:/app
+    command: python worker.py
+    depends_on:
+      - db
+      - api
+
+  extractor:
+    build: ./extractor
+    environment:
+      DATABASE_URL: postgresql+psycopg://scamscope:scamscope@db:5432/scamscope
+      API_BASE: http://api:8000
+    volumes:
+      - ./extractor:/app
+    command: python extract.py
+    depends_on:
+      - db
+      - api
+
+  ui:
+    build: ./ui
+    environment:
+      VITE_API_BASE: ${VITE_API_BASE:-}
+      VITE_ADMIN_API_TOKEN: ${VITE_ADMIN_API_TOKEN:-}
+    volumes:
+      - ./ui:/app
+      - ui_node_modules:/app/node_modules
+    ports:
+      - "${UI_PORT:-3000}:3000"
+    command: npm run dev -- --host 0.0.0.0 --port 3000
+    depends_on:
+      - api
+
+volumes:
+  db_data:
+  meili_data:
+  ui_node_modules:

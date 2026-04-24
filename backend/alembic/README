@@ -1,0 +1,7 @@
+Single-database Alembic setup.
+
+Common commands:
+
+  alembic upgrade head
+  alembic downgrade -1
+  alembic current
